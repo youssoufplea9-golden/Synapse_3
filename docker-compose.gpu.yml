@@ -1,0 +1,16 @@
+# GPU override (NVIDIA Container Toolkit required):
+#   docker compose -f docker-compose.yml -f docker-compose.gpu.yml up --build
+services:
+  backend:
+    build:
+      args:
+        TORCH_INDEX_URL: ""   # empty -> default PyPI wheels with CUDA support
+    environment:
+      SYNAPSE_DEVICE: cuda
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]

@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 230" role="img" aria-labelledby="t d">
+  <title id="t">SYNAPSE 2.0</title>
+  <desc id="d">Neural network connections inside a brain outline, next to the SYNAPSE 2.0 wordmark.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#050d21"/><stop offset="1" stop-color="#0e2a5c"/></linearGradient>
+    <linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#2fd6f2" stop-opacity="0"/><stop offset=".5" stop-color="#2fd6f2" stop-opacity=".35"/><stop offset="1" stop-color="#2fd6f2" stop-opacity="0"/></linearGradient>
+    <clipPath id="c"><path d="M168 112 C152 76 186 44 232 50 C262 28 322 30 346 60 C390 60 406 108 382 132 C396 164 352 188 322 174 C300 194 252 194 236 174 C198 188 154 166 166 138 C158 130 160 120 168 112 Z"/></clipPath>
+  </defs>
+  <style>
+  .e{stroke:#2fd6f2;stroke-width:1.2;opacity:.55;fill:none}
+  .n{fill:#7ae8fa}
+  .o{stroke:#2fd6f2;stroke-width:2;fill:#12b9d8;fill-opacity:.08}
+  .f{stroke:#2fd6f2;stroke-width:1.2;fill:none;opacity:.5}
+  .e{stroke-dasharray:4 6;animation:flow 3.2s linear infinite}
+  .n{transform-box:fill-box;transform-origin:center;animation:pulse 2.6s ease-in-out infinite}
+  .s{animation:sweep 5s ease-in-out infinite alternate}
+  .o{animation:glow 4s ease-in-out infinite alternate}
+  @keyframes flow{to{stroke-dashoffset:-20}}
+  @keyframes pulse{0%,100%{transform:scale(1);opacity:.7}50%{transform:scale(1.9);opacity:1}}
+  @keyframes sweep{from{transform:translateX(150px)}to{transform:translateX(250px)}}
+  @keyframes glow{from{stroke-opacity:.55}to{stroke-opacity:1}}
+  @media (prefers-reduced-motion:reduce){.e,.n,.s,.o{animation:none}}
+</style>
+  <rect width="860" height="230" rx="14" fill="url(#bg)"/>
+  <path class="o" d="M168 112 C152 76 186 44 232 50 C262 28 322 30 346 60 C390 60 406 108 382 132 C396 164 352 188 322 174 C300 194 252 194 236 174 C198 188 154 166 166 138 C158 130 160 120 168 112 Z"/>
+  <path class="f" d="M262 38 C250 80 275 100 262 125 C252 148 270 160 262 188"/>
+  <g clip-path="url(#c)">
+    <rect class="s" x="0" y="20" width="14" height="190" fill="url(#g)"/>
+  </g>
+  <g>
+    <line class="e" x1="185" y1="105" x2="215" y2="75"/>
+    <line class="e" x1="215" y1="75" x2="255" y2="95"/>
+    <line class="e" x1="255" y1="95" x2="290" y2="70"/>
+    <line class="e" x1="290" y1="70" x2="330" y2="90"/>
+    <line class="e" x1="330" y1="90" x2="365" y2="110"/>
+    <line class="e" x1="185" y1="105" x2="205" y2="135"/>
+    <line class="e" x1="205" y1="135" x2="245" y2="150"/>
+    <line class="e" x1="245" y1="150" x2="285" y2="125"/>
+    <line class="e" x1="285" y1="125" x2="325" y2="150"/>
+    <line class="e" x1="325" y1="150" x2="350" y2="135"/>
+    <line class="e" x1="350" y1="135" x2="365" y2="110"/>
+    <line class="e" x1="255" y1="95" x2="230" y2="110"/>
+    <line class="e" x1="230" y1="110" x2="285" y2="125"/>
+    <line class="e" x1="230" y1="110" x2="205" y2="135"/>
+    <line class="e" x1="310" y1="105" x2="285" y2="125"/>
+    <line class="e" x1="310" y1="105" x2="330" y2="90"/>
+    <line class="e" x1="310" y1="105" x2="290" y2="70"/>
+    <line class="e" x1="310" y1="105" x2="255" y2="95"/>
+    <line class="e" x1="245" y1="150" x2="270" y2="172"/>
+    <line class="e" x1="270" y1="172" x2="325" y2="150"/>
+    <line class="e" x1="215" y1="75" x2="230" y2="110"/>
+  </g>
+  <g>
+    <circle class="n" cx="185" cy="105" r="3.2" style="animation-delay:0.37s"/>
+    <circle class="n" cx="215" cy="75" r="3.2" style="animation-delay:0.74s"/>
+    <circle class="n" cx="255" cy="95" r="3.2" style="animation-delay:1.11s"/>
+    <circle class="n" cx="290" cy="70" r="3.2" style="animation-delay:1.48s"/>
+    <circle class="n" cx="330" cy="90" r="3.2" style="animation-delay:1.85s"/>
+    <circle class="n" cx="365" cy="110" r="3.2" style="animation-delay:2.22s"/>
+    <circle class="n" cx="205" cy="135" r="3.2" style="animation-delay:2.59s"/>
+    <circle class="n" cx="245" cy="150" r="3.2" style="animation-delay:0.36s"/>
+    <circle class="n" cx="285" cy="125" r="3.2" style="animation-delay:0.73s"/>
+    <circle class="n" cx="325" cy="150" r="3.2" style="animation-delay:1.10s"/>
+    <circle class="n" cx="350" cy="135" r="3.2" style="animation-delay:1.47s"/>
+    <circle class="n" cx="270" cy="172" r="3.2" style="animation-delay:1.84s"/>
+    <circle class="n" cx="230" cy="110" r="3.2" style="animation-delay:2.21s"/>
+    <circle class="n" cx="310" cy="105" r="3.2" style="animation-delay:2.58s"/>
+  </g>
+  <text x="430" y="112" fill="#ffffff" font-family="Bricolage Grotesque, Segoe UI, Helvetica, Arial, sans-serif" font-size="46" font-weight="700">SYNAPSE 2.0</text>
+  <text x="432" y="146" fill="#7ae8fa" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="16">Brain MRI classification and tumour segmentation</text>
+  <text x="432" y="172" fill="#8ea3c7" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13">Academic research prototype</text>
+</svg>

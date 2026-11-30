@@ -1,0 +1,104 @@
+import { FileImage, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { analyzeFile, api, ApiError } from "../api";
+import Dropzone from "../components/Dropzone";
+import Notice from "../components/Notice";
+import { bytes, isBrowserImage } from "../lib/format";
+import type { ModelInfo } from "../types";
+
+type Phase = "idle" | "uploading" | "analyzing" | "error";
+
+export default function Analyze() {
+  const nav = useNavigate();
+  const [file, setFile] = useState<File | null>(null);
+  const [preview, setPreview] = useState<string | null>(null);
+  const [phase, setPhase] = useState<Phase>("idle");
+  const [progress, setProgress] = useState(0);
+  const [error, setError] = useState<ApiError | null>(null);
+  const [models, setModels] = useState<ModelInfo[] | null>(null);
+  const ctl = useRef<AbortController | null>(null);
+
+  useEffect(() => { api.models().then(setModels).catch(() => setModels(null)); }, []);
+  useEffect(() => {
+    if (file && isBrowserImage(file.name)) {
+      const u = URL.createObjectURL(file);
+      setPreview(u);
+      return () => URL.revokeObjectURL(u);
+    }
+    setPreview(null);
+  }, [file]);
+
+  const busy = phase === "uploading" || phase === "analyzing";
+  const noModels = models !== null && !models.some((m) => m.available);
+
+  async function run() {
+    if (!file) return;
+    setError(null); setProgress(0); setPhase("uploading");
+    ctl.current = new AbortController();
+    try {
+      const res = await analyzeFile(file, (f) => { setProgress(f); if (f >= 1) setPhase("analyzing"); }, ctl.current.signal);
+      nav(`/analyses/${res.id}`);
+    } catch (e) {
+      if (e instanceof ApiError && e.code === "aborted") { setPhase("idle"); return; }
+      setError(e instanceof ApiError ? e : new ApiError(0, "error", "Unexpected error."));
+      setPhase("error");
+    }
+  }
+
+  return (
+    <div className="space-y-6">
+      <h1 className="text-3xl font-semibold">MRI analysis</h1>
+      {noModels && <Notice tone="warn" title="No trained models are loaded">The backend has no model weights, so scans cannot be analysed yet. Train the models and restart the backend (see the README).</Notice>}
+
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+        <section>
+          {!file ? (
+            <Dropzone onFile={(f) => { setFile(f); setPhase("idle"); setError(null); }} />
+          ) : (
+            <div className="panel p-5">
+              <div className="flex items-start gap-4">
+                <div className="relative h-40 w-40 shrink-0 overflow-hidden rounded-lg bg-navy-950">
+                  {preview ? <img src={preview} alt="Selected scan preview" className="h-full w-full object-contain" /> : <FileImage className="m-auto mt-14 text-slate-400" size={40} aria-hidden="true" />}
+                  {phase === "analyzing" && <div className="pointer-events-none absolute inset-x-0 top-0 h-3 bg-gradient-to-b from-signal-400/70 to-transparent motion-safe:animate-scan" aria-hidden="true" />}
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate font-semibold">{file.name}</p>
+                  <p className="text-sm text-slate-500">{bytes(file.size)}</p>
+                  {!preview && <p className="mt-2 text-sm text-slate-500">Preview is not available for this format. The analysed slice is shown in the results.</p>}
+                </div>
+                {!busy && <button className="btn btn-quiet !p-2" aria-label="Remove file" onClick={() => { setFile(null); setPhase("idle"); setError(null); }}><X size={16} /></button>}
+              </div>
+
+              {busy && (
+                <div className="mt-5" role="status" aria-live="polite">
+                  <div className="mb-1.5 flex justify-between text-sm"><span>{phase === "uploading" ? "Uploading" : "Running the models"}</span>{phase === "uploading" && <span className="tabular-nums">{Math.round(progress * 100)}%</span>}</div>
+                  <div className="h-2 overflow-hidden rounded-full bg-canvas">
+                    <div className={`h-2 rounded-full bg-signal-500 ${phase === "analyzing" ? "w-full motion-safe:animate-pulse" : ""}`} style={phase === "uploading" ? { width: `${progress * 100}%`, transition: "width .2s" } : undefined} />
+                  </div>
+                </div>
+              )}
+              {error && <div className="mt-5"><Notice tone="error" title="Analysis failed">{error.message}</Notice></div>}
+
+              <div className="mt-5 flex gap-3">
+                {busy ? (
+                  <button className="btn btn-quiet" onClick={() => ctl.current?.abort()}>Cancel</button>
+                ) : (
+                  <button className="btn btn-primary" onClick={run} disabled={noModels}>Analyze scan</button>
+                )}
+              </div>
+            </div>
+          )}
+        </section>
+
+        <aside className="panel space-y-3 p-5 text-sm leading-relaxed">
+          <h2 className="text-lg font-semibold">Before you upload</h2>
+          <p>Accepted: JPG, PNG, DICOM (single .dcm file) and NIfTI (.nii, .nii.gz).</p>
+          <p>For a 3D volume, every slice is segmented and the slice with the largest predicted tumour is classified and shown.</p>
+          <p>The segmentation model was trained on FLAIR slices from BraTS-derived data, and the classifier on 2D slices from a public Kaggle dataset. Other sequences and photographs of films can give unreliable results.</p>
+          <p>Uploaded files are stored on the server and deleted automatically after the retention period, or immediately when you delete the analysis.</p>
+        </aside>
+      </div>
+    </div>
+  );
+}
