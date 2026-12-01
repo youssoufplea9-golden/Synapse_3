@@ -19,7 +19,11 @@ describe("analysis result metadata", () => {
       file_format: "nifti",
       file_size: 100,
       status: "completed",
-      classification: null,
+      classification: {
+        label: "glioma",
+        confidence: 0.5,
+        probabilities: { glioma: 0.5, meningioma: 0.1, pituitary: 0.15, notumor: 0.25 },
+      },
       segmentation: {
         tumor_detected: true,
         peak_slice_index: 12,
@@ -56,5 +60,9 @@ describe("analysis result metadata", () => {
     await waitFor(() => expect(screen.getByText("unet2d_multimodal")).toBeInTheDocument());
     expect(screen.getByText(/ALL \(FLAIR, T1w, T1gd, T2w\)/)).toBeInTheDocument();
     expect(screen.getByText("4")).toBeInTheDocument();
+    const likelihood = screen.getByText("Estimated tumour likelihood").parentElement;
+    expect(likelihood).toHaveTextContent("75.0%");
+    expect(likelihood).toHaveTextContent("25.0%");
+    expect(screen.getByText(/Uncalibrated classifier scores/)).toBeInTheDocument();
   });
 });

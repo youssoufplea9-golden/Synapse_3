@@ -32,6 +32,12 @@ export default function Results() {
   if (!a) return <p className="text-slate-500">Loading...</p>;
 
   const c = a.classification, s = a.segmentation;
+  const noTumourScore = c?.probabilities.notumor;
+  const tumourScore = c
+    ? Object.entries(c.probabilities)
+        .filter(([label]) => label !== "notumor")
+        .reduce((sum, [, score]) => sum + score, 0)
+    : null;
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -63,10 +69,20 @@ export default function Results() {
                 <div className="min-w-0 flex-1">
                   <p className="font-display text-2xl font-semibold">{labelName(c.label)}</p>
                   <p className="mb-4 text-sm text-slate-500">Model confidence {pct(c.confidence)}</p>
+                  {tumourScore !== null && noTumourScore !== undefined && (
+                    <div className="mb-4 rounded-lg bg-canvas p-3">
+                      <p className="mb-2 text-sm font-semibold">Estimated tumour likelihood</p>
+                      <dl className="grid grid-cols-2 gap-2 text-sm">
+                        <div><dt className="text-slate-500">Tumour</dt><dd className="font-semibold tabular-nums">{pct(tumourScore)}</dd></div>
+                        <div><dt className="text-slate-500">No tumour</dt><dd className="font-semibold tabular-nums">{pct(noTumourScore)}</dd></div>
+                      </dl>
+                      <p className="mt-2 text-xs text-slate-500">Uncalibrated classifier scores, not diagnostic probabilities.</p>
+                    </div>
+                  )}
                   <ProbabilityBars probabilities={c.probabilities} />
                 </div>
               </div>
-            ) : <p className="text-sm text-slate-500">The classification model was not loaded for this analysis.</p>}
+            ) : <p className="text-sm text-slate-500">Tumour likelihood is unavailable because the classification model was not loaded.</p>}
           </section>
 
           <section className="panel p-5">

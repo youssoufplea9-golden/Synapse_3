@@ -1,0 +1,11 @@
+[
+  {
+    "arch": "efficientnet_b0",
+    "best_val_macro_f1": 0.9963061669779143,
+    "epochs_run": 15,
+    "batch_size": 32,
+    "pretrained_init": true,
+    "seconds": 596,
+    "path": "models\\classification\\candidates\\efficientnet_b0.pt"
+  }
+]
