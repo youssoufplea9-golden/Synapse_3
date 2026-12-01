@@ -14,7 +14,7 @@ COPY backend ./backend
 COPY ml ./ml
 
 RUN useradd --create-home --uid 10001 synapse \
-    && mkdir -p /app/data /app/models /app/reports \
+    && mkdir -p /app/data/storage /app/models /app/reports \
     && chown -R synapse:synapse /app/data
 USER synapse
 
