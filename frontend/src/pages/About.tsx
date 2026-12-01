@@ -24,7 +24,7 @@ export default function About() {
         <h2 className="text-xl font-semibold">Models</h2>
         <ul className="list-disc space-y-1 pl-5 text-slate-600">
           <li>Classification: a convolutional network (ResNet50, EfficientNet-B0 or DenseNet121, chosen by validation F1) for glioma, meningioma, pituitary tumour and no tumour.</li>
-          <li>Segmentation: a 2D U-Net (MONAI) producing a whole-tumour mask from FLAIR slices.</li>
+          <li>Segmentation: a 2D U-Net (MONAI) producing a whole-tumour mask from four aligned modalities: FLAIR, T1w, T1gd and T2w.</li>
         </ul>
       </section>
 

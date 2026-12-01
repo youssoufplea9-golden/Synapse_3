@@ -95,7 +95,7 @@ export default function Analyze() {
           <h2 className="text-lg font-semibold">Before you upload</h2>
           <p>Accepted: JPG, PNG, DICOM (single .dcm file) and NIfTI (.nii, .nii.gz).</p>
           <p>For a 3D volume, every slice is segmented and the slice with the largest predicted tumour is classified and shown.</p>
-          <p>The segmentation model was trained on FLAIR slices from BraTS-derived data, and the classifier on 2D slices from a public Kaggle dataset. Other sequences and photographs of films can give unreliable results.</p>
+          <p>The segmentation model expects four aligned MRI sequences: FLAIR, T1w, T1gd and T2w. Single-channel files use a fallback and may be unreliable. The classifier was trained on 2D images from a public Kaggle dataset; other sequences and photographs of films are not validated.</p>
           <p>Uploaded files are stored on the server and deleted automatically after the retention period, or immediately when you delete the analysis.</p>
         </aside>
       </div>

@@ -71,10 +71,10 @@ export default function Results() {
                   <p className="mb-4 text-sm text-slate-500">Model confidence {pct(c.confidence)}</p>
                   {tumourScore !== null && noTumourScore !== undefined && (
                     <div className="mb-4 rounded-lg bg-canvas p-3">
-                      <p className="mb-2 text-sm font-semibold">Estimated tumour likelihood</p>
+                      <p className="mb-2 text-sm font-semibold">Tumour vs no-tumour model score</p>
                       <dl className="grid grid-cols-2 gap-2 text-sm">
-                        <div><dt className="text-slate-500">Tumour</dt><dd className="font-semibold tabular-nums">{pct(tumourScore)}</dd></div>
-                        <div><dt className="text-slate-500">No tumour</dt><dd className="font-semibold tabular-nums">{pct(noTumourScore)}</dd></div>
+                        <div><dt className="text-slate-500">Tumour classes</dt><dd className="font-semibold tabular-nums">{pct(tumourScore)}</dd></div>
+                        <div><dt className="text-slate-500">No-tumour class</dt><dd className="font-semibold tabular-nums">{pct(noTumourScore)}</dd></div>
                       </dl>
                       <p className="mt-2 text-xs text-slate-500">Uncalibrated classifier scores, not diagnostic probabilities.</p>
                     </div>

@@ -60,9 +60,9 @@ describe("analysis result metadata", () => {
     await waitFor(() => expect(screen.getByText("unet2d_multimodal")).toBeInTheDocument());
     expect(screen.getByText(/ALL \(FLAIR, T1w, T1gd, T2w\)/)).toBeInTheDocument();
     expect(screen.getByText("4")).toBeInTheDocument();
-    const likelihood = screen.getByText("Estimated tumour likelihood").parentElement;
-    expect(likelihood).toHaveTextContent("75.0%");
-    expect(likelihood).toHaveTextContent("25.0%");
+    const scores = screen.getByText("Tumour vs no-tumour model score").parentElement;
+    expect(scores).toHaveTextContent("75.0%");
+    expect(scores).toHaveTextContent("25.0%");
     expect(screen.getByText(/Uncalibrated classifier scores/)).toBeInTheDocument();
   });
 });
