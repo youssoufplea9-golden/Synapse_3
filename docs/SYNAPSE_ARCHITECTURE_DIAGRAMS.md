@@ -1,7 +1,7 @@
 # SYNAPSE 2.0 architecture diagrams
 
 All diagrams are Mermaid and describe the code in this repository (names match modules, tables and compose services).
-GitHub renders them natively; to export SVG/PNG use `npx @mermaid-js/mermaid-cli -i docs/SYNAPSE_ARCHITECTURE_DIAGRAMS.md -o docs/diagrams/out.md`.
+GitHub renders them natively. PDF exports for all 11 diagrams, including a combined PDF, are in the repository's `Diagram/` folder and linked from the README.
 
 ## 1. System architecture
 

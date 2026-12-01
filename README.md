@@ -15,7 +15,7 @@ SYNAPSE 2.0 analyses brain MRI scans through two independent machine-learning wo
 | Workflow | What it provides |
 | --- | --- |
 | **MRI upload and review** | Upload JPG, PNG, DICOM, or NIfTI files; view scan details, slice previews, and segmentation overlays. |
-| **Tumour classification** | Predict glioma, meningioma, pituitary tumour, or no tumour, with class probabilities. |
+| **Tumour classification** | Predict glioma, meningioma, pituitary tumour, or no tumour, with class scores and an aggregated tumour/no-tumour estimate. |
 | **Tumour segmentation** | Generate a whole-tumour mask and overlay using the v3 four-modality model for supported MRI inputs. |
 | **Model transparency** | Report model availability and show evaluation results from the reports on disk. |
 
@@ -29,6 +29,25 @@ The application combines a React dashboard, a FastAPI backend, and standalone ML
 | --- | --- |
 | [Architecture diagrams](docs/SYNAPSE_ARCHITECTURE_DIAGRAMS.md) | [Deployment guide](docs/DEPLOYMENT_GUIDE.md) |
 | [Dataset sources](docs/DATASET_SOURCES.md) | [Project progress](PROJECT_PROGRESS.md) |
+
+### Architecture diagrams (PDF)
+
+The 11 Mermaid diagrams in [the architecture source](docs/SYNAPSE_ARCHITECTURE_DIAGRAMS.md) are exported as individual PDFs and as one combined document:
+
+| Diagram | PDF |
+| --- | --- |
+| All diagrams | [00-all-project-diagrams.pdf](Diagram/00-all-project-diagrams.pdf) |
+| System architecture | [01-system-architecture.pdf](Diagram/01-system-architecture.pdf) |
+| **Deployment** | [02-deployment.pdf](Diagram/02-deployment.pdf) |
+| Component architecture | [03-component-architecture.pdf](Diagram/03-component-architecture.pdf) |
+| Use cases | [04-use-cases.pdf](Diagram/04-use-cases.pdf) |
+| Class model | [05-class-model.pdf](Diagram/05-class-model.pdf) |
+| Analysis sequence | [06-analysis-sequence.pdf](Diagram/06-analysis-sequence.pdf) |
+| Analysis activity | [07-analysis-activity.pdf](Diagram/07-analysis-activity.pdf) |
+| Data flow | [08-data-flow.pdf](Diagram/08-data-flow.pdf) |
+| Entity relationships | [09-entity-relationships.pdf](Diagram/09-entity-relationships.pdf) |
+| Machine-learning pipeline | [10-machine-learning-pipeline.pdf](Diagram/10-machine-learning-pipeline.pdf) |
+| Docker infrastructure | [11-docker-infrastructure.pdf](Diagram/11-docker-infrastructure.pdf) |
 
 ## Technology
 
@@ -125,6 +144,12 @@ python -m ml.evaluation.evaluate_classifier
 
 Evaluation reports should be regenerated after changing a checkpoint or dataset split so the displayed metrics correspond to the model being served.
 
+### Classification benchmark
+
+The current classifier checkpoint is `models/classification/model.pt` (`efficientnet_b0`, ImageNet initialization). On the held-out Kaggle Testing split (1,584 images), it achieved **96.28% accuracy**, **0.9618 macro F1**, and **0.9837 macro one-vs-rest ROC AUC**. The Results page also groups the three tumour-class scores as a tumour estimate and reports the `notumor` score separately.
+
+These are dataset-specific, uncalibrated model scores, not clinical probabilities. The Kaggle dataset has no patient identifiers, so patient-level separation cannot be guaranteed; performance on external scanners, populations, and image sources is unestablished. Metrics are recorded in `reports/classification_metrics.json`.
+
 ### Finalized v3 segmentation benchmark
 
 The finalized checkpoint is `models/segmentation/model.pt` (`unet2d_multimodal`, epoch 14,
@@ -207,6 +232,9 @@ npm run build
 ## Further reading
 
 - [Architecture diagrams](docs/SYNAPSE_ARCHITECTURE_DIAGRAMS.md)
+- [All architecture diagrams (PDF)](Diagram/00-all-project-diagrams.pdf)
+- [Deployment diagram (PDF)](Diagram/02-deployment.pdf)
+- [Project overview (PDF)](Synapse_2.0_Project_Overview.pdf)
 - [Deployment guide](docs/DEPLOYMENT_GUIDE.md)
 - [Dataset sources](docs/DATASET_SOURCES.md)
 - [Final test report](reports/FINAL_TEST_REPORT.md)

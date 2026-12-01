@@ -1,33 +1,34 @@
 # SYNAPSE 2.0 progress
 
-Status as of the last session. "Verified" means executed, not just written.
+Status updated 2026-12-01. "Verified" means executed, not just written.
 
-## Environment note
-Built in a restricted chat sandbox (1 CPU, 3.9 GB RAM, no GPU, no Docker, no browser; Kaggle and Synapse unreachable), **not** on the target RTX 2050 machine. Everything that could run there was run; the rest is listed under "Not executed".
+## Latest verification
+- Downloaded the Kaggle classification dataset and trained EfficientNet-B0 on the available CUDA GPU.
+- Held-out classification evaluation: 1,584 images, 96.28% accuracy, 0.9618 macro F1, and 0.9837 macro one-vs-rest ROC AUC. Patient-level separation cannot be guaranteed because the dataset has no patient identifiers.
+- Loaded the existing four-modality v3 segmentation checkpoint; the API reports both models available.
+- Built and launched the Docker Compose stack. Backend, database, frontend, and Nginx health checks passed; a synthetic upload/inference smoke test completed and its test record was deleted.
+- Added grouped tumour/no-tumour classifier scores to the results page. Frontend tests pass (10 tests) and the production build succeeds.
+- Exported all 11 Mermaid architecture diagrams to individual PDFs and an 11-page combined PDF. Updated the README and project overview PDF.
+
+## Original implementation environment note
+The initial implementation was built in a restricted chat environment (1 CPU, 3.9 GB RAM, no GPU, no Docker, no browser; Kaggle and Synapse unreachable), not on the target RTX 2050 machine. The follow-up verification above was performed on the current Windows machine.
 
 ## Stages
 - [x] 0 Inspection: environment checked, project skeleton created
-- [x] 1 Datasets: `download_datasets.py`, `inspect_datasets.py`, `docs/DATASET_SOURCES.md` written; **downloads not executed**
+- [x] 1 Datasets: download and inspection scripts written; Kaggle classification dataset downloaded
 - [x] 2 Preprocessing: JPG/PNG/DICOM/NIfTI loading, normalisation, patient-level splits, augmentation (verified by tests)
-- [x] 3 Models: classifier factory (3 architectures), MONAI U-Net, training and evaluation scripts; pipelines verified end to end on **synthetic** data only
+- [x] 3 Models: classifier trained/evaluated on Kaggle data; v3 MONAI U-Net checkpoint loaded
 - [x] 4 Backend: all required endpoints plus images, report, delete, stats, performance (21 tests)
-- [x] 5 Frontend: 6 pages, typed API client (type check, 8 tests, production build verified; **not viewed in a browser**)
+- [x] 5 Frontend: 6 pages, typed API client, grouped tumour/no-tumour score; type check, 10 tests, production build verified
 - [x] 6 Database: SQLAlchemy models, retention and deletion (verified on SQLite; **PostgreSQL not run**)
-- [x] 7 Docker: Dockerfiles, compose, Nginx, GPU override, `.env.example` written; compose YAML parses; **images not built**
-- [x] 8 Diagrams: 11 Mermaid diagrams, all parse; **SVG/PNG export not done**
-- [x] 9 README: complete; **no screenshots**
+- [x] 7 Docker: Dockerfiles, compose, Nginx, GPU override; images built and services healthy
+- [x] 8 Diagrams: 11 Mermaid diagrams exported as individual PDFs and one combined PDF
+- [x] 9 README and project overview PDF updated
 - [x] 10 Testing: `reports/FINAL_TEST_REPORT.md`
 - [x] 11 Finalisation: `docs/DEPLOYMENT_GUIDE.md`
 
-## Not executed (needs your machine)
-- [ ] Download datasets (Kaggle account/token; MSD ~7 GB)
-- [ ] Train and evaluate both models; no real weights or metrics exist yet
-- [ ] `docker compose up --build` and the container health checks, PostgreSQL persistence
-- [ ] Browser check of the UI and screenshots
-- [ ] Optional: export diagrams to SVG with mermaid-cli
+## Remaining limitations
+- [ ] Clinical validation and evaluation on external scanners, populations, and Internet-sourced scans
+- [ ] Patient-level separation for the Kaggle classifier cannot be verified because the dataset has no patient identifiers
+- [ ] Validate GPU-enabled Docker deployment on the target NVIDIA machine
 
-## Next commands
-```bash
-python scripts/download_datasets.py && bash scripts/train_all.sh
-cp .env.example .env && docker compose up --build
-```
