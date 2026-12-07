@@ -1,5 +1,5 @@
 import { FileImage, X } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { analyzeFile, api, ApiError } from "../api";
 import Dropzone from "../components/Dropzone";
@@ -9,6 +9,14 @@ import type { ModelInfo } from "../types";
 
 type Phase = "idle" | "uploading" | "analyzing" | "error";
 
+function getAnalysisId(error: ApiError | null): string | null {
+  if (!error || error.code !== "inference_failed" || typeof error.detail !== "object" || error.detail === null) {
+    return null;
+  }
+  const id = "analysis_id" in error.detail ? error.detail.analysis_id : null;
+  return typeof id === "string" ? id : null;
+}
+
 export default function Analyze() {
   const nav = useNavigate();
   const [file, setFile] = useState<File | null>(null);
@@ -17,9 +25,24 @@ export default function Analyze() {
   const [progress, setProgress] = useState(0);
   const [error, setError] = useState<ApiError | null>(null);
   const [models, setModels] = useState<ModelInfo[] | null>(null);
+  const [backendError, setBackendError] = useState<ApiError | null>(null);
+  const [checkingBackend, setCheckingBackend] = useState(true);
   const ctl = useRef<AbortController | null>(null);
 
-  useEffect(() => { api.models().then(setModels).catch(() => setModels(null)); }, []);
+  const checkBackend = useCallback(async () => {
+    setCheckingBackend(true);
+    try {
+      setModels(await api.models());
+      setBackendError(null);
+    } catch (e) {
+      setModels(null);
+      setBackendError(e instanceof ApiError ? e : new ApiError(0, "network", "The API request failed."));
+    } finally {
+      setCheckingBackend(false);
+    }
+  }, []);
+
+  useEffect(() => { void checkBackend(); }, [checkBackend]);
   useEffect(() => {
     if (file && isBrowserImage(file.name)) {
       const u = URL.createObjectURL(file);
@@ -31,6 +54,7 @@ export default function Analyze() {
 
   const busy = phase === "uploading" || phase === "analyzing";
   const noModels = models !== null && !models.some((m) => m.available);
+  const failedAnalysisId = getAnalysisId(error);
 
   async function run() {
     if (!file) return;
@@ -49,7 +73,20 @@ export default function Analyze() {
   return (
     <div className="space-y-6">
       <h1 className="text-3xl font-semibold">MRI analysis</h1>
-      {noModels && <Notice tone="warn" title="No trained models are loaded">The backend has no model weights, so scans cannot be analysed yet. Train the models and restart the backend (see the README).</Notice>}
+      {backendError && (
+        <Notice tone="error" title="SYNAPSE API cannot be reached">
+          <p>{backendError.message}</p>
+          <p className="mt-2">The frontend does not start the API. For local development, start the backend from the repository root with <code>python -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000 --reload</code>, or start the full Docker Compose stack as described in the README.</p>
+          <button className="btn btn-quiet mt-3" onClick={() => void checkBackend()} disabled={checkingBackend}>
+            {checkingBackend ? "Checking connection..." : "Retry connection"}
+          </button>
+        </Notice>
+      )}
+      {noModels && (
+        <Notice tone="warn" title="No trained models are loaded">
+          This GitHub clone does not include model checkpoint files. Provide at least one trained checkpoint at <code>models/classification/model.pt</code> or <code>models/segmentation/model.pt</code> before scans can be analysed. See the README for model setup.
+        </Notice>
+      )}
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
         <section>
@@ -78,13 +115,24 @@ export default function Analyze() {
                   </div>
                 </div>
               )}
-              {error && <div className="mt-5"><Notice tone="error" title="Analysis failed">{error.message}</Notice></div>}
+              {error && (
+                <div className="mt-5">
+                  <Notice tone="error" title="Analysis failed">
+                    <p>{error.message}</p>
+                    {error.status >= 500 && (
+                      <p className="mt-2">
+                        Check the backend terminal for the server error{failedAnalysisId ? ` (analysis ${failedAnalysisId})` : ""}.
+                      </p>
+                    )}
+                  </Notice>
+                </div>
+              )}
 
               <div className="mt-5 flex gap-3">
                 {busy ? (
                   <button className="btn btn-quiet" onClick={() => ctl.current?.abort()}>Cancel</button>
                 ) : (
-                  <button className="btn btn-primary" onClick={run} disabled={noModels}>Analyze scan</button>
+                  <button className="btn btn-primary" onClick={run} disabled={checkingBackend || backendError !== null || noModels}>Analyze scan</button>
                 )}
               </div>
             </div>

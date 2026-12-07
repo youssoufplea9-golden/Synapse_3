@@ -63,6 +63,8 @@ The 11 Mermaid diagrams in [the architecture source](docs/SYNAPSE_ARCHITECTURE_D
 
 Prerequisites: Python 3.11 or later, Node.js 20 or later, and npm.
 
+Cloning this GitHub repository does not start the API automatically, and the repository does not include trained model checkpoints. Run both the backend and frontend below; for scan analysis, provide at least one trained checkpoint at `models/classification/model.pt` or `models/segmentation/model.pt`. Check `http://localhost:8000/api/v1/health` and `http://localhost:8000/api/v1/models` if the dashboard cannot connect or reports that no models are loaded.
+
 ### Backend
 
 From the repository root, create and activate a virtual environment, install the backend and ML dependencies, then start the API on `127.0.0.1:8000`:
@@ -117,7 +119,7 @@ python .\scripts\download_datasets.py
 python .\scripts\inspect_datasets.py
 ```
 
-Data and trained model weights are not part of the application source distribution. Obtain datasets with the appropriate authorization, and place trained checkpoints in `models/` before expecting model inference. Do not commit identifiable medical data or credentials.
+Data and trained model weights are not part of the application source distribution; `.pt` checkpoints are ignored by Git. Obtain datasets with the appropriate authorization, and place trained checkpoints at `models/classification/model.pt` and/or `models/segmentation/model.pt` before expecting model inference. Do not commit identifiable medical data or credentials.
 
 For this working copy, local MRI datasets and cached slices are kept outside the pushable tree under the ignored
 `ToKeepAway/` folder. Restore them to `data/raw/` and `data/processed/`, or pass their `ToKeepAway/` paths

@@ -2,7 +2,7 @@
 
 ## Prerequisites
 - Docker Engine 24+ with Compose v2
-- Trained weights in `models/classification/model.pt` and `models/segmentation/model.pt` (see README, "Model training"). Without them the stack runs but every analysis returns HTTP 503 `models_unavailable`.
+- At least one trained checkpoint at `models/classification/model.pt` or `models/segmentation/model.pt` (see README, "Model training"). Model weights are not included in GitHub clones. Without either checkpoint the stack runs, but analysis returns HTTP 503 `models_unavailable`.
 - Optional GPU: NVIDIA driver and the NVIDIA Container Toolkit
 
 ## First start
@@ -43,7 +43,9 @@ Replace the `.pt` files in `models/`, update `reports/`, then `docker compose re
 ## Troubleshooting
 | Symptom | Cause and fix |
 |---|---|
+| Frontend says it cannot reach the API | The frontend and backend are separate processes in local development. Start the backend from the repository root, then check `http://localhost:8000/api/v1/health`; with Compose, check `http://localhost:8080/api/v1/health` and run `docker compose ps`. |
 | Analyses return 503 `models_unavailable` | No weights loaded. Check `GET /api/v1/models` for the reason, add weights, restart the backend. |
+| Analysis fails with HTTP 500 | Use the analysis ID shown in the UI to find the matching `Inference failed for ...` entry in the backend logs (`docker compose logs --tail=100 backend` with Compose). For local development, inspect the terminal running Uvicorn. |
 | `POSTGRES_PASSWORD` error on `compose up` | `.env` is missing; copy `.env.example`. |
 | Upload fails with 413 | File exceeds `SYNAPSE_MAX_UPLOAD_MB` or Nginx's `client_max_body_size`. |
 | Backend unhealthy at first start | Model loading can take a while on CPU; the health check allows 40 s plus retries. See `docker compose logs backend`. |
