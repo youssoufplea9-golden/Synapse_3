@@ -1,9 +1,7 @@
 data/*
 !data/.gitkeep
 ToKeepAway/
-models/**/*.pt
-!models/classification/model.pt
-!models/segmentation/model.pt
+# Keep experimental checkpoints out of Git; production model weights are included.
 models/**/candidates/
 .env
 __pycache__/
