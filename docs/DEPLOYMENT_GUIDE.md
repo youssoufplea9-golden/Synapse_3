@@ -2,7 +2,7 @@
 
 ## Prerequisites
 - Docker Engine 24+ with Compose v2
-- At least one trained checkpoint at `models/classification/model.pt` or `models/segmentation/model.pt` (see README, "Model training"). Model weights are not included in GitHub clones. Without either checkpoint the stack runs, but analysis returns HTTP 503 `models_unavailable`.
+- The repository includes trained checkpoints at `models/classification/model.pt` and `models/segmentation/model.pt`. If both are missing or incompatible, the stack can start but analysis returns HTTP 503 `models_unavailable`.
 - Optional GPU: NVIDIA driver and the NVIDIA Container Toolkit
 
 ## First start
@@ -33,7 +33,9 @@ All backend options are `SYNAPSE_*` variables (`.env.example`): `RETENTION_DAYS`
 Back up `pgdata` and `mri_storage` together, for example `docker run --rm -v synapse_pgdata:/d -v "$PWD":/b alpine tar czf /b/pgdata.tgz -C /d .` (volume names are prefixed with the compose project name `synapse`).
 
 ## Updating models
-Replace the `.pt` files in `models/`, update `reports/`, then `docker compose restart backend`. The registry records each model's SHA-256, so results can be traced to the weights that produced them.
+The production checkpoints are versioned at `models/classification/model.pt` and `models/segmentation/model.pt`, so they are included when the repository is cloned. To distribute a new model with the project, replace the relevant checkpoint, update its evaluation report in `reports/`, and commit those files. Candidate checkpoints and datasets are not included.
+
+For a running Compose deployment, replace the `.pt` file under `models/`, update the matching report, then run `docker compose restart backend`. The models directory is mounted read-only in the container; update the host files, not the container. The registry records each model's SHA-256, so results can be traced to the weights that produced them.
 
 ## Security notes
 - There is no authentication. Keep the service on a private network or behind a VPN or an authenticating reverse proxy.

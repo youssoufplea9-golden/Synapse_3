@@ -1,6 +1,10 @@
 data/*
 !data/.gitkeep
 ToKeepAway/
+models/**/*.pt
+!models/classification/model.pt
+!models/segmentation/model.pt
+models/**/candidates/
 .env
 __pycache__/
 *.pyc

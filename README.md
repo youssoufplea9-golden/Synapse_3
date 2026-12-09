@@ -36,18 +36,18 @@ The 11 Mermaid diagrams in [the architecture source](docs/SYNAPSE_ARCHITECTURE_D
 
 | Diagram | PDF |
 | --- | --- |
-| All diagrams | [00-all-project-diagrams.pdf](Diagram/00-all-project-diagrams.pdf) |
-| System architecture | [01-system-architecture.pdf](Diagram/01-system-architecture.pdf) |
-| **Deployment** | [02-deployment.pdf](Diagram/02-deployment.pdf) |
-| Component architecture | [03-component-architecture.pdf](Diagram/03-component-architecture.pdf) |
-| Use cases | [04-use-cases.pdf](Diagram/04-use-cases.pdf) |
-| Class model | [05-class-model.pdf](Diagram/05-class-model.pdf) |
-| Analysis sequence | [06-analysis-sequence.pdf](Diagram/06-analysis-sequence.pdf) |
-| Analysis activity | [07-analysis-activity.pdf](Diagram/07-analysis-activity.pdf) |
-| Data flow | [08-data-flow.pdf](Diagram/08-data-flow.pdf) |
-| Entity relationships | [09-entity-relationships.pdf](Diagram/09-entity-relationships.pdf) |
-| Machine-learning pipeline | [10-machine-learning-pipeline.pdf](Diagram/10-machine-learning-pipeline.pdf) |
-| Docker infrastructure | [11-docker-infrastructure.pdf](Diagram/11-docker-infrastructure.pdf) |
+| All diagrams | [00-all-project-diagrams.pdf](Diagrams/00-all-project-diagrams.pdf) |
+| System architecture | [01-system-architecture.pdf](Diagrams/01-system-architecture.pdf) |
+| **Deployment** | [02-deployment.pdf](Diagrams/02-deployment.pdf) |
+| Component architecture | [03-component-architecture.pdf](Diagrams/03-component-architecture.pdf) |
+| Use cases | [04-use-cases.pdf](Diagrams/04-use-cases.pdf) |
+| Class model | [05-class-model.pdf](Diagrams/05-class-model.pdf) |
+| Analysis sequence | [06-analysis-sequence.pdf](Diagrams/06-analysis-sequence.pdf) |
+| Analysis activity | [07-analysis-activity.pdf](Diagrams/07-analysis-activity.pdf) |
+| Data flow | [08-data-flow.pdf](Diagrams/08-data-flow.pdf) |
+| Entity relationships | [09-entity-relationships.pdf](Diagrams/09-entity-relationships.pdf) |
+| Machine-learning pipeline | [10-machine-learning-pipeline.pdf](Diagrams/10-machine-learning-pipeline.pdf) |
+| Docker infrastructure | [11-docker-infrastructure.pdf](Diagrams/11-docker-infrastructure.pdf) |
 
 ## Technology
 
@@ -63,7 +63,7 @@ The 11 Mermaid diagrams in [the architecture source](docs/SYNAPSE_ARCHITECTURE_D
 
 Prerequisites: Python 3.11 or later, Node.js 20 or later, and npm.
 
-Cloning this GitHub repository does not start the API automatically, and the repository does not include trained model checkpoints. Run both the backend and frontend below; for scan analysis, provide at least one trained checkpoint at `models/classification/model.pt` or `models/segmentation/model.pt`. Check `http://localhost:8000/api/v1/health` and `http://localhost:8000/api/v1/models` if the dashboard cannot connect or reports that no models are loaded.
+Cloning this GitHub repository does not start the API automatically. It includes the trained checkpoints at `models/classification/model.pt` and `models/segmentation/model.pt`; run both the backend and frontend below to use the dashboard. Check `http://localhost:8000/api/v1/health` and `http://localhost:8000/api/v1/models` if the dashboard cannot connect or reports that no models are loaded.
 
 ### Backend
 
@@ -119,7 +119,14 @@ python .\scripts\download_datasets.py
 python .\scripts\inspect_datasets.py
 ```
 
-Data and trained model weights are not part of the application source distribution; `.pt` checkpoints are ignored by Git. Obtain datasets with the appropriate authorization, and place trained checkpoints at `models/classification/model.pt` and/or `models/segmentation/model.pt` before expecting model inference. Do not commit identifiable medical data or credentials.
+The trained checkpoints are versioned in this repository and are available to anyone who can clone it:
+
+| Workflow | Checkpoint |
+| --- | --- |
+| Classification | `models/classification/model.pt` |
+| Segmentation | `models/segmentation/model.pt` |
+
+Dataset files and local MRI data are not included in Git. Other `.pt` files, including candidate checkpoints, remain excluded. When replacing a shared checkpoint, update its matching evaluation report in `reports/` and verify the model before publishing. Review the dataset license notes before redistributing model artifacts. Do not commit identifiable medical data or credentials.
 
 For this working copy, local MRI datasets and cached slices are kept outside the pushable tree under the ignored
 `ToKeepAway/` folder. Restore them to `data/raw/` and `data/processed/`, or pass their `ToKeepAway/` paths
